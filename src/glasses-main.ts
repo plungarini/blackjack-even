@@ -8,7 +8,6 @@ import { TrainView } from './glasses/screens/train/train-view';
 import { StrategyView } from './glasses/screens/strategy/strategy-view';
 import { StatsView } from './glasses/screens/stats/stats-view';
 import { SettingsView } from './glasses/screens/settings/settings-view';
-import { MenuView } from './glasses/screens/menu/menu-view';
 import { appStore } from './app/store';
 import type { ViewKey } from './glasses/types';
 
@@ -33,21 +32,13 @@ async function boot(): Promise<void> {
     const strategyView = new StrategyView();
     const statsView = new StatsView();
     const settingsView = new SettingsView();
-    const menuView = new MenuView(bridge);
 
     const initialKey = (TAB_TO_VIEW[appStore.getState().tab] ?? 'count') as ViewKey;
 
     const router = new Router(
-      { count: countView, train: trainView, strategy: strategyView, stats: statsView, settings: settingsView, menu: menuView },
+      { count: countView, train: trainView, strategy: strategyView, stats: statsView, settings: settingsView },
       initialKey,
     );
-
-    countView.setRouter(router);
-    trainView.setRouter(router);
-    strategyView.setRouter(router);
-    statsView.setRouter(router);
-    settingsView.setRouter(router);
-    menuView.setRouter(router);
 
     initRenderLoop(session, router);
     initEventDispatcher(bridge, router);
@@ -58,7 +49,7 @@ async function boot(): Promise<void> {
       if (state.tab !== lastTab) {
         lastTab = state.tab;
         const target = TAB_TO_VIEW[state.tab] as ViewKey | undefined;
-        if (target && router.currentKey !== 'menu' && router.currentKey !== target) {
+        if (target && router.currentKey !== target) {
           router.reset(target);
         }
       }

@@ -1,7 +1,6 @@
 import type { UserSettings } from '../domain/settings';
 import { DEFAULT_SETTINGS, clampSettings } from '../domain/settings';
 import type { StatsMap } from '../domain/stats';
-import { upsertStat } from '../domain/stats';
 import type { StrategyEntry, StrategyTable, StrategyVs, StrategyCellValue } from '../domain/strategy';
 import type { GameState } from '../domain/game';
 
@@ -16,9 +15,6 @@ export interface AppState {
   decksRemaining: number;
   discardedCards: number;
   trainStats: StatsMap;
-  trainStreakCorrect: number;
-  trainTotalCorrect: number;
-  trainTotalIncorrect: number;
   game: GameState | null;
   strategyOverrides: Partial<StrategyTable>;
   settings: UserSettings;
@@ -33,19 +29,19 @@ const initialState: AppState = {
   decksRemaining: DEFAULT_SETTINGS.deckCount,
   discardedCards: 0,
   trainStats: {},
-  trainStreakCorrect: 0,
-  trainTotalCorrect: 0,
-  trainTotalIncorrect: 0,
   game: null,
   strategyOverrides: {},
   settings: DEFAULT_SETTINGS,
   mutating: false,
 };
 
+const COUNT_HISTORY_LIMIT = 100;
+
 type Listener = () => void;
 
 class AppStore {
   private state: AppState = initialState;
+  private readonly countHistory: Array<{ runningCount: number; discardedCards: number }> = [];
   private readonly listeners = new Set<Listener>();
 
   getState(): AppState { return this.state; }
@@ -84,7 +80,34 @@ class AppStore {
     this.commit({ ...this.state, discardedCards: this.state.discardedCards + count });
   }
 
+  /** Log one dealt card: sets the new running count and bumps the discard tally in a single commit (undoable). */
+  recordCard(newRunningCount: number): void {
+    this.pushCountHistory();
+    this.commit({
+      ...this.state,
+      runningCount: newRunningCount,
+      discardedCards: this.state.discardedCards + 1,
+    });
+  }
+
+  /** Revert the most recent card log or shoe reset. Returns false when there is nothing to undo. */
+  undoLastCount(): boolean {
+    const previous = this.countHistory.pop();
+    if (!previous) return false;
+    this.commit({ ...this.state, ...previous });
+    return true;
+  }
+
+  private pushCountHistory(): void {
+    this.countHistory.push({
+      runningCount: this.state.runningCount,
+      discardedCards: this.state.discardedCards,
+    });
+    if (this.countHistory.length > COUNT_HISTORY_LIMIT) this.countHistory.shift();
+  }
+
   resetCount(): void {
+    this.pushCountHistory();
     this.commit({
       ...this.state,
       runningCount: 0,
@@ -95,17 +118,6 @@ class AppStore {
 
   setGame(game: GameState | null): void {
     this.commit({ ...this.state, game });
-  }
-
-  recordTrainResult(correct: boolean, entry: StrategyEntry, vs: StrategyVs): void {
-    const trainStats = upsertStat(this.state.trainStats, entry, vs, correct);
-    this.commit({
-      ...this.state,
-      trainStats,
-      trainStreakCorrect: correct ? this.state.trainStreakCorrect + 1 : 0,
-      trainTotalCorrect: this.state.trainTotalCorrect + (correct ? 1 : 0),
-      trainTotalIncorrect: this.state.trainTotalIncorrect + (correct ? 0 : 1),
-    });
   }
 
   setStrategyOverride(entry: StrategyEntry, vs: StrategyVs, value: StrategyCellValue): void {
@@ -133,9 +145,6 @@ class AppStore {
     this.commit({
       ...this.state,
       trainStats: {},
-      trainStreakCorrect: 0,
-      trainTotalCorrect: 0,
-      trainTotalIncorrect: 0,
     });
   }
 
