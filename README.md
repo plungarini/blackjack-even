@@ -49,7 +49,7 @@ Blackjack turns your G2 glasses into a discreet blackjack computer. Whether you'
 ## Tech Stack
 
 - **Frontend** — React 19, TypeScript, Tailwind CSS, Vite
-- **Glasses HUD** — Plain TypeScript + Even Hub SDK (`@evenrealities/even_hub_sdk ^0.0.10`)
+- **Glasses HUD** — Plain TypeScript + Even Hub SDK (`@evenrealities/even_hub_sdk 0.0.16`)
 - **State Management** — Custom pub/sub store shared between Web UI and HUD
 - **Persistence** — Even Hub Bridge Local Storage (mirrors to `sessionStorage` for emulator)
 - **Build & Pack** — Vite + `evenhub-cli` for `.ehpk` packaging
