@@ -1,14 +1,14 @@
 {
 	"dependencies": {
-		"@evenrealities/even_hub_sdk": "^0.0.11",
 		"@evenrealities/pretext": "^0.1.4",
 		"react": "^19.2.4",
 		"react-dom": "^19.2.4",
 		"react-router": "^7.13.2"
 	},
 	"devDependencies": {
-		"@evenrealities/evenhub-cli": "^0.1.13",
-		"@evenrealities/evenhub-simulator": "^0.7.3",
+		"@evenrealities/even_hub_sdk": "0.0.16",
+		"@evenrealities/evenhub-cli": "0.2.0",
+		"@evenrealities/evenhub-simulator": "0.9.5",
 		"@tailwindcss/vite": "^4.2.4",
 		"@types/node": "^25.5.0",
 		"@types/react": "^19.2.14",
@@ -24,7 +24,7 @@
 		"build": "tsc && vite build",
 		"dev": "vite --host 0.0.0.0 --port 5173",
 		"emulator": "npx evenhub-simulator http://localhost:5173/",
-		"pack": "npm run build && evenhub pack app.json dist -o blackjack.ehpk",
+		"pack": "npm run build && evenhub pack app.json dist -o blackjack.ehpk --sdk-ver 0.0.16",
 		"qr": "node ../../scripts/qr.mjs"
 	},
 	"type": "module"
