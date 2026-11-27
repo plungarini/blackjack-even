@@ -31,3 +31,10 @@ export function accuracy(stat: FeedbackStat): number {
 export function totalHands(stats: StatsMap): number {
   return Object.values(stats).reduce((sum, s) => sum + s.correct + s.incorrect, 0);
 }
+
+/** Overall accuracy (0-1) across every trained combo; 1 when nothing has been trained. */
+export function overallAccuracy(stats: StatsMap): number {
+  const hands = totalHands(stats);
+  if (hands === 0) return 1;
+  return Object.values(stats).reduce((sum, s) => sum + s.correct, 0) / hands;
+}
