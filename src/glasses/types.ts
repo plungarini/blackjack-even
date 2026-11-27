@@ -1,6 +1,6 @@
-import type { ImageContainerProperty } from '@evenrealities/even_hub_sdk';
+import type { ImageContainerProperty, MenuContainerProperty } from '@evenrealities/even_hub_sdk';
 
-export type ViewKey = 'count' | 'train' | 'strategy' | 'stats' | 'settings' | 'menu';
+export type ViewKey = 'count' | 'train' | 'strategy' | 'stats' | 'settings';
 
 export interface HudTextDescriptor {
   containerID: number;
@@ -14,12 +14,18 @@ export interface HudTextDescriptor {
   borderRadius?: number;
   borderColor?: number;
   isEventCapture?: number;
+  /** Stacking order. All containers on a page must set it; values are unique. */
+  zOrderIndex: number;
+  /** Text brightness 0-4 (omit = device default 4). */
+  textColor?: number;
 }
 
 export interface HudLayoutDescriptor {
   key: string;
   textDescriptors: HudTextDescriptor[];
   imageObject?: ImageContainerProperty[];
+  /** Contextual menu. Re-sent on every create/rebuild: omitting it on a rebuild clears it. */
+  menu?: MenuContainerProperty;
 }
 
 export interface HudRenderState {
@@ -34,12 +40,4 @@ export interface View {
   enter?(): void;
   exit?(): void;
   handleEvent(event: import('@evenrealities/even_hub_sdk').EvenHubEvent): void;
-}
-
-// Retained for backward compatibility with view.ts
-export interface HudViewState {
-  status: 'loading' | 'ready' | 'error';
-  now: Date;
-  message: string;
-  errorMessage?: string;
 }

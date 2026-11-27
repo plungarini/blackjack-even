@@ -13,10 +13,9 @@ import {
 import { canDouble, canSplit, handValue } from '../../../domain/hand';
 import type { PlayerAction } from '../../../domain/strategy';
 import { scheduleRender } from '../../render-loop';
-import type { Router } from '../../router';
 import type { HudLayoutDescriptor, View, ViewKey } from '../../types';
 import { centerLine } from '../../utils';
-import { BODY_INNER_WIDTH, buildFooter, buildHeader, ROOT_LAYOUT } from '../shared-shell';
+import { BODY_INNER_WIDTH, buildFooter, buildHeader, rootLayout } from '../shared-shell';
 
 function displayRank(rank: Rank): string {
 	if (rank === 'A') return 'A';
@@ -62,14 +61,11 @@ function availableActions(handCards: Card[]): PlayerAction[] {
 	return actions;
 }
 
+const LAYOUT = rootLayout('train');
+
 export class TrainView implements View {
 	readonly key: ViewKey = 'train';
-	private router: Router | null = null;
 	private actionIndex = 0;
-
-	setRouter(router: Router): void {
-		this.router = router;
-	}
 
 	enter(): void {
 		if (!appStore.getState().game) {
@@ -80,7 +76,7 @@ export class TrainView implements View {
 	}
 
 	layout(): HudLayoutDescriptor {
-		return ROOT_LAYOUT;
+		return LAYOUT;
 	}
 
 	contents(): Record<string, string> {
@@ -176,11 +172,6 @@ export class TrainView implements View {
 
 	handleEvent(event: EvenHubEvent): void {
 		const type = event.textEvent?.eventType ?? event.sysEvent?.eventType ?? event.listEvent?.eventType;
-
-		if (type === OsEventTypeList.DOUBLE_CLICK_EVENT) {
-			this.router?.push('menu');
-			return;
-		}
 
 		const game = appStore.getState().game;
 		if (!game) return;

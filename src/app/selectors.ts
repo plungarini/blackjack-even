@@ -24,14 +24,6 @@ export const selectTrueCount = memoize(
     computeTrueCount(state.runningCount, state.discardedCards, state.settings.deckCount),
 );
 
-export const selectTrainAccuracy = memoize(
-  (state: AppState) => `${state.trainTotalCorrect}:${state.trainTotalIncorrect}`,
-  (state: AppState): number => {
-    const total = state.trainTotalCorrect + state.trainTotalIncorrect;
-    return total === 0 ? 1 : state.trainTotalCorrect / total;
-  },
-);
-
 export function selectTrainAccuracyByCombo(state: AppState): StatsMap {
   return state.trainStats;
 }

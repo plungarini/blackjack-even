@@ -5,10 +5,10 @@ import type { StrategyCellValue, StrategyEntry, StrategyVs } from '../../../doma
 import { lookupStrategy } from '../../../domain/strategy';
 import { HUD_WIDTH } from '../../constants';
 import { scheduleRender } from '../../render-loop';
-import type { Router } from '../../router';
 import type { HudLayoutDescriptor, View, ViewKey } from '../../types';
 import { alignRow, toFullwidth } from '../../utils';
-import { BODY_INNER_WIDTH, buildFooter } from '../shared-shell';
+import { menuFor } from '../../menus';
+import { BODY_INNER_WIDTH, buildFooter, CHROME_BRIGHTNESS } from '../shared-shell';
 
 const COLS: StrategyVs[] = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A'];
 
@@ -96,6 +96,8 @@ function buildStrategyLayout(): HudLayoutDescriptor {
 				width: HUD_WIDTH - 24,
 				height: 36,
 				paddingLength: 4,
+				zOrderIndex: 3,
+				textColor: CHROME_BRIGHTNESS,
 			},
 			{
 				containerID: 1,
@@ -105,6 +107,7 @@ function buildStrategyLayout(): HudLayoutDescriptor {
 				width: HUD_WIDTH,
 				height: 44,
 				paddingLength: 4,
+				zOrderIndex: 1,
 			},
 			{
 				containerID: 2,
@@ -115,6 +118,7 @@ function buildStrategyLayout(): HudLayoutDescriptor {
 				height: 200,
 				paddingLength: 4,
 				isEventCapture: 1,
+				zOrderIndex: 0,
 			},
 			{
 				containerID: 3,
@@ -124,19 +128,17 @@ function buildStrategyLayout(): HudLayoutDescriptor {
 				width: HUD_WIDTH - 20,
 				height: 36,
 				paddingLength: 2,
+				zOrderIndex: 2,
+				textColor: CHROME_BRIGHTNESS,
 			},
 		],
+		menu: menuFor('strategy'),
 	};
 }
 
 export class StrategyView implements View {
 	readonly key: ViewKey = 'strategy';
-	private router: Router | null = null;
 	private sectionIndex = 0;
-
-	setRouter(router: Router): void {
-		this.router = router;
-	}
 
 	enter(): void {
 		this.sectionIndex = 0;
@@ -159,10 +161,6 @@ export class StrategyView implements View {
 
 	handleEvent(event: EvenHubEvent): void {
 		const type = event.textEvent?.eventType ?? event.sysEvent?.eventType ?? event.listEvent?.eventType;
-		if (type === OsEventTypeList.DOUBLE_CLICK_EVENT) {
-			this.router?.push('menu');
-			return;
-		}
 		if (type === OsEventTypeList.SCROLL_BOTTOM_EVENT) {
 			this.sectionIndex = (this.sectionIndex + 1) % SECTIONS.length;
 			scheduleRender();

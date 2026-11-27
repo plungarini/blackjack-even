@@ -7,8 +7,7 @@ export function useCountActions() {
   const logCard = (card: Card): void => {
     const state = appStore.getState();
     const newCount = updateRunningCount(state.runningCount, card);
-    appStore.setRunningCount(newCount);
-    appStore.incrementDiscarded(1);
+    appStore.recordCard(newCount);
   };
 
   const resetCount = (): void => {
