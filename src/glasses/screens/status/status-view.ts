@@ -1,5 +1,5 @@
 import type { HudRenderState } from '../../types';
-import { ROOT_LAYOUT, BODY_INNER_WIDTH } from '../shared-shell';
+import { STATUS_LAYOUT, BODY_INNER_WIDTH } from '../shared-shell';
 import { centerLine } from '../../utils';
 
 export function buildStatusRenderState(
@@ -12,7 +12,7 @@ export function buildStatusRenderState(
       : `\n\n${centerLine(statusMessage ?? 'An error occurred', BODY_INNER_WIDTH)}`;
 
   return {
-    layout: ROOT_LAYOUT,
+    layout: STATUS_LAYOUT,
     textContents: {
       shield: '',
       header: centerLine('♠ Blackjack', BODY_INNER_WIDTH),
